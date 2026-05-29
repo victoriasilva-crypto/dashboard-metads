@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Criativos · i_mais</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f1f0ec;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9a9a96;
+    --accent: #1a5fb4;
+    --gold: #b87a17;
+    --silver: #7a7a76;
+    --bronze: #884f2b;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --surface: #1e1e1b;
+      --surface2: #272724;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #f0efe9;
+      --text2: #9a9a94;
+      --text3: #5e5e5a;
+      --accent: #5b9bef;
+    }
+  }
+
+  html { font-size: 15px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border2);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: #1a5fb4;
+    border-radius: 50%;
+  }
+  .logo span {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .logo small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    margin-left: 4px;
+  }
+  .period-badge {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .page-title {
+    padding: 2rem 0 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .page-title h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-title p {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .metric-card .label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .metric-card .value {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .metric-card .delta {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  /* ── FILTERS ── */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 0.5px solid var(--border2);
+    background: var(--surface2);
+  }
+  th.right, td.right { text-align: right; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 0.5px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .rank-num {
+    font-size: 13px;
+    font-weight: 600;
+    width: 22px;
+    display: inline-block;
+    color: var(--text3);
+  }
+  .rank-num.gold { color: var(--gold); }
+  .rank-num.silver { color: var(--silver); }
+  .rank-num.bronze { color: var(--bronze); }
+
+  .creative-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .badge-green  { background: #dcf0c8; color: #2d5a0e; }
+  .badge-blue   { background: #d9eafc; color: #1045a0; }
+  .badge-amber  { background: #fae8c0; color: #7a4a08; }
+
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-bg {
+    flex: 1; height: 5px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 80px;
+  }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+
+  .roas-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; color: var(--text2); font-size: 12px; }
+
+  /* ── CHARTS ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .chart-card .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+  .chart-container { position: relative; height: 280px; }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .site-header { padding: 1rem; }
+    .container { padding: 0 1rem; }
+    .creative-name { max-width: 140px; }
+    table { font-size: 12px; }
+    thead th, tbody td { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span>i_mais <small>· Criativos</small></span>
+  </div>
+  <div class="period-badge">29/04 – 28/05/2026</div>
+</header>
+
+<div class="container">
+
+  <div class="page-title">
+    <h1>Ranking de performance</h1>
+    <p>Criativos ranqueados por ROAS — retorno sobre investimento em publicidade</p>
+  </div>
+
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="section-label">Top criativos por ROAS</div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+    <button class="filter-btn" onclick="setFilter('leads',this)">Leads</button>
+    <button class="filter-btn" onclick="setFilter('mensagem',this)">Mensagem</button>
+    <button class="filter-btn" onclick="setFilter('alcance',this)">Alcance</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px">#</th>
+          <th>Criativo</th>
+          <th>Objetivo</th>
+          <th class="right">Resultados</th>
+          <th class="right" style="min-width:80px">ROAS</th>
+          <th style="min-width:140px">Barra</th>
+          <th class="right">Custo/res.</th>
+          <th class="right">Gasto</th>
+        </tr>
+      </thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">ROAS — Top 10 criativos</div>
+      <div class="chart-container">
+        <canvas id="chartRoas" role="img" aria-label="Gráfico de barras horizontais com ROAS dos top 10 criativos"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribuição de gasto — Top 10</div>
+      <div class="chart-container">
+        <canvas id="chartGasto" role="img" aria-label="Gráfico de rosca com distribuição de gasto dos top 10 criativos"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Grupo Click IP · i_mais · Dados exportados do Meta Ads Manager · 29/04–28/05/2026
+  </footer>
+
+</div>
+
+<script>
+const data = [
+  { nome: "WI-FIZAÇO | ECONOMIA INTELIGENTE", roas: 44.85, tipo: "mensagem", resultados: 1, custo: 2.72, gasto: 2.72, compras: 2 },
+  { nome: "VDO - Recrutamento", roas: 13.54, tipo: "leads", resultados: 309, custo: 0.79, gasto: 242.75, compras: 51 },
+  { nome: "AD | O MELHOR WI-FI DE MANAUS", roas: 10.18, tipo: "leads", resultados: 885, custo: 0.73, gasto: 643.75, compras: 111 },
+  { nome: "AD | ATUALIZE SEU PLANO COM WI-FI 6", roas: 9.74, tipo: "leads", resultados: 711, custo: 0.88, gasto: 624.60, compras: 102 },
+  { nome: "VDO - Recrutamento (EXC. MAN.)", roas: 5.42, tipo: "leads", resultados: 1047, custo: 0.34, gasto: 352.97, compras: 28 },
+  { nome: "AD MAUÉS COM CHUVA 2", roas: 4.96, tipo: "mensagem", resultados: 1, custo: 29.01, gasto: 29.01, compras: 1 },
+  { nome: "800MB GLOBOPLAY - VALE O ESCRITO", roas: 4.23, tipo: "leads", resultados: 183, custo: 0.64, gasto: 117.84, compras: 4 },
+  { nome: "AD | 24H POR DIA DE BBB - 1000MB", roas: 3.75, tipo: "leads", resultados: 1803, custo: 0.47, gasto: 846.68, compras: 44 },
+  { nome: "800MB GLOBOPLAY - VALE O ESCRITO (MAN.)", roas: 3.67, tipo: "leads", resultados: 186, custo: 1.96, gasto: 365.31, compras: 54 },
+  { nome: "AD VÍDEO | WI-FI TOP P/ MARATONAR - RODRIGO", roas: 2.36, tipo: "mensagem", resultados: 57, custo: 5.18, gasto: 295.26, compras: 56 },
+  { nome: "800MB GLOBOPLAY - VALE O ESCRITO (LEMB.)", roas: 2.27, tipo: "alcance", resultados: 1110, custo: 0.15, gasto: 170.74, compras: 10 },
+  { nome: "AD VÍDEO | CHEGA DE SPOILER - YURI", roas: 2.13, tipo: "mensagem", resultados: 7, custo: 8.18, gasto: 57.24, compras: 5 },
+  { nome: "AD VÍDEO | VOCÊ MERECE (I) MAIS!", roas: 1.73, tipo: "alcance", resultados: 86484, custo: 4.67, gasto: 403.71, compras: 41 },
+  { nome: "AD | O MELHOR WI-FI (RMKT)", roas: 1.59, tipo: "mensagem", resultados: 46, custo: 7.79, gasto: 358.54, compras: 24 },
+  { nome: "800MB GLOBOPLAY - VALE O ESCRITO (PX)", roas: 1.39, tipo: "leads", resultados: 132, custo: 2.72, gasto: 358.44, compras: 46 },
+];
+
+const colors10 = ['#b87a17','#7a7a76','#884f2b','#1a5fb4','#1d9e75','#d85a30','#7c3aed','#d4537e','#4a7c1a','#c47a15'];
+
+function fmt(n) { return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtN(n) { return n.toLocaleString('pt-BR'); }
+
+function rankClass(i) {
+  if (i === 0) return 'gold';
+  if (i === 1) return 'silver';
+  if (i === 2) return 'bronze';
+  return '';
+}
+
+function tipoInfo(t) {
+  if (t === 'leads')    return ['Leads', 'badge-green'];
+  if (t === 'mensagem') return ['Mensagem', 'badge-blue'];
+  if (t === 'alcance')  return ['Alcance', 'badge-amber'];
+  return ['Outro', 'badge-amber'];
+}
+
+function buildMetrics() {
+  const totalGasto = data.reduce((s, d) => s + d.gasto, 0);
+  const totalComp  = data.reduce((s, d) => s + d.compras, 0);
+  const avgRoas    = data.reduce((s, d) => s + d.roas, 0) / data.length;
+  const topRoas    = data[0];
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="metric-card">
+      <div class="label">Criativos analisados</div>
+      <div class="value">${data.length}</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Gasto total (top 15)</div>
+      <div class="value">R$ ${fmt(totalGasto)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">ROAS médio</div>
+      <div class="value">${avgRoas.toFixed(2)}x</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Melhor ROAS</div>
+      <div class="value" style="color:var(--gold)">${topRoas.roas.toFixed(2)}x</div>
+      <div class="delta">${topRoas.nome.slice(0,28)}…</div>
+    </div>
+  `;
+}
+
+let filtroAtivo = 'todos';
+
+function buildTable() {
+  const filtered = filtroAtivo === 'todos' ? data : data.filter(d => d.tipo === filtroAtivo);
+  const maxRoas = Math.max(...data.map(d => d.roas));
+  const barColors = ['#b87a17','#7a7a76','#884f2b'];
+
+  let html = '';
+  filtered.forEach((d, i) => {
+    const pct = Math.round((d.roas / maxRoas) * 100);
+    const barColor = i < 3 ? barColors[i] : '#1a5fb4';
+    const rc = rankClass(i);
+    const [tLabel, tClass] = tipoInfo(d.tipo);
+    html += `
+      <tr>
+        <td><span class="rank-num ${rc}">${i + 1}</span></td>
+        <td><div class="creative-name" title="${d.nome}">${d.nome}</div></td>
+        <td><span class="badge ${tClass}">${tLabel}</span></td>
+        <td class="right num">${fmtN(d.resultados)}</td>
+        <td class="right roas-val" style="color:${barColor}">${d.roas.toFixed(2)}x</td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
+          </div>
+        </td>
+        <td class="right num">R$ ${fmt(d.custo)}</td>
+        <td class="right num">R$ ${fmt(d.gasto)}</td>
+      </tr>`;
+  });
+  document.getElementById('rankBody').innerHTML = html;
+}
+
+function setFilter(f, el) {
+  filtroAtivo = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  buildTable();
+}
+
+buildMetrics();
+buildTable();
+
+const top10 = data.slice(0, 10);
+const labels10 = top10.map(d => d.nome.length > 24 ? d.nome.slice(0, 24) + '…' : d.nome);
+
+new Chart(document.getElementById('chartRoas'), {
+  type: 'bar',
+  data: {
+    labels: labels10,
+    datasets: [{
+      label: 'ROAS',
+      data: top10.map(d => parseFloat(d.roas.toFixed(2))),
+      backgroundColor: colors10,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `ROAS: ${ctx.parsed.x.toFixed(2)}x` } }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(128,128,128,0.08)' }, ticks: { color: '#999', font: { size: 11 }, callback: v => v + 'x' } },
+      y: { ticks: { color: '#999', font: { size: 11 } } }
+    }
+  }
+});
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+new Chart(document.getElementById('chartGasto'), {
+  type: 'doughnut',
+  data: {
+    labels: labels10,
+    datasets: [{
+      data: top10.map(d => parseFloat(d.gasto.toFixed(2))),
+      backgroundColor: colors10,
+      borderWidth: 2,
+      borderColor: isDark ? '#1e1e1b' : '#ffffff',
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { font: { size: 10 }, color: '#999', boxWidth: 10, padding: 8 }
+      },
+      tooltip: { callbacks: { label: ctx => `R$ ${fmt(ctx.parsed)}` } }
+    },
+    cutout: '58%'
+  }
+});
+</script>
+</body>
+</html>
